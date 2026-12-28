@@ -1,12 +1,21 @@
 package main
 
-import "github.com/NancyGoswami03/email-dispatcher/producer"
-
-type Recepient struct {
-	Name  string
-	Email string
-}
+import (
+	"log"
+)
 
 func main() {
-	producer.LoadRecepient("./emails.csv")
+	// channel to send recipients
+	recipientChannel := make(chan Recipient)
+
+	// load recipients from the csv file
+	err := LoadRecipient("./emails.csv", recipientChannel)
+	if err != nil {
+		log.Fatalf("Failed to load recipients: %v", err)
+	}
+
+	// close the channel after the recipients are loaded
+	close(recipientChannel)
+
+	// consume recipients from the channel
 }
